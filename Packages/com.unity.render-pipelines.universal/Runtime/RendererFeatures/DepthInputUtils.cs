@@ -8,7 +8,7 @@ public class DepthInputUtils
 
     public static bool IsSupported()
     {
-        bool supportAPI = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Vulkan || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Direct3D12;
+        bool supportAPI = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Vulkan;
         return supportAPI && !UniversalRenderPipeline.asset.supportsCameraDepthTexture;
     }
 }

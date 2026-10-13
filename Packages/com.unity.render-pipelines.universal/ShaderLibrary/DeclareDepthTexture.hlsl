@@ -9,7 +9,7 @@ float4 _CameraDepthTexture_TexelSize;
 // 2023.3 Deprecated. This is for backwards compatibility. Remove in the future.
 #define sampler_CameraDepthTexture sampler_PointClamp
 
-#if defined(_DEPTH_INPUT_ATTACHMENT)
+#if defined(_DEPTH_INPUT_ATTACHMENT) && defined(SHADER_API_VULKAN)
   #define depth_input 0
   FRAMEBUFFER_INPUT_FLOAT_MS(depth_input);
 #endif
@@ -17,7 +17,7 @@ float4 _CameraDepthTexture_TexelSize;
 float SampleSceneDepth(float2 uv, SAMPLER(samplerParam))
 {
     uv = ClampAndScaleUVForBilinear(UnityStereoTransformScreenSpaceTex(uv), _CameraDepthTexture_TexelSize.xy);
-    #if defined(_DEPTH_INPUT_ATTACHMENT)
+    #if defined(_DEPTH_INPUT_ATTACHMENT) && defined(SHADER_API_VULKAN)
         return LOAD_FRAMEBUFFER_INPUT_MS(depth_input, 0, uv).r;
     #endif
     return SAMPLE_TEXTURE2D_X(_CameraDepthTexture, samplerParam, uv).r;

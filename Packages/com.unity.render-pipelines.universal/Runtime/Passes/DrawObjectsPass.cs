@@ -197,7 +197,7 @@ namespace UnityEngine.Rendering.Universal.Internal
             internal bool shouldTransparentsReceiveShadows;
             internal uint batchLayerMask;
             internal bool isActiveTargetBackBuffer;
-			internal RendererListHandle rendererListHdl;
+            internal RendererListHandle rendererListHdl;
             internal RendererListHandle objectsWithErrorRendererListHdl;
             internal DebugRendererLists debugRendererLists;
 
@@ -229,11 +229,11 @@ namespace UnityEngine.Rendering.Universal.Internal
             var filterSettings = m_FilteringSettings;
             filterSettings.batchLayerMask = passData.batchLayerMask;
 #if UNITY_EDITOR
-                // When rendering the preview camera, we want the layer mask to be forced to Everything
-                if (cameraData.isPreviewCamera)
-                {
-                    filterSettings.layerMask = -1;
-                }
+            // When rendering the preview camera, we want the layer mask to be forced to Everything
+            if (cameraData.isPreviewCamera)
+            {
+                filterSettings.layerMask = -1;
+            }
 #endif
             DrawingSettings drawSettings = RenderingUtils.CreateDrawingSettings(m_ShaderTagIdList, renderingData, cameraData, lightData, sortFlags);
 
@@ -242,7 +242,7 @@ namespace UnityEngine.Rendering.Universal.Internal
                 m_RenderStateBlock.depthState = new DepthState(false, CompareFunction.Equal);
                 m_RenderStateBlock.mask |= RenderStateMask.Depth;
             }
-            else 
+            else
             {
                 m_RenderStateBlock.depthState = DepthState.defaultValue;
                 m_RenderStateBlock.mask &= ~RenderStateMask.Depth;
@@ -305,8 +305,12 @@ namespace UnityEngine.Rendering.Universal.Internal
                 {
                     var depthAccessFlags = (disableZWrite) ? AccessFlags.Read : AccessFlags.ReadWrite;
                     passData.depthHdl = depthTarget;
-                    
-                    if (!passData.isOpaque && DepthInputUtils.IsSupported())
+
+                    bool isOffscreenDepthTarget =
+                      cameraData.camera.targetTexture != null &&
+                      cameraData.camera.targetTexture.format == RenderTextureFormat.Depth;
+
+                    if (!passData.isOpaque && DepthInputUtils.IsSupported() && !isOffscreenDepthTarget)
                     {
                         builder.SetRenderAttachmentDepth(resourceData.activeDepthTexture, AccessFlags.Read);
                         builder.SetInputAttachment(resourceData.activeDepthTexture, index: 0, AccessFlags.Read);
@@ -439,9 +443,9 @@ namespace UnityEngine.Rendering.Universal.Internal
         public override void Configure(CommandBuffer cmd, RenderTextureDescriptor cameraTextureDescriptor)
         {
             // Disable obsolete warning for internal usage
-            #pragma warning disable CS0618
+#pragma warning disable CS0618
             ConfigureTarget(m_ColorTargetIndentifiers, m_DepthTargetIndentifiers);
-            #pragma warning restore CS0618
+#pragma warning restore CS0618
         }
 
         /// <inheritdoc/>
@@ -479,7 +483,7 @@ namespace UnityEngine.Rendering.Universal.Internal
                 UniversalResourceData resourceData = frameData.Get<UniversalResourceData>();
                 UniversalRenderingData renderingData = frameData.Get<UniversalRenderingData>();
                 UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
-                UniversalLightData lightData = frameData.Get<UniversalLightData>();                
+                UniversalLightData lightData = frameData.Get<UniversalLightData>();
 
                 InitPassData(cameraData, ref passData.basePassData, batchLayerMask);
 

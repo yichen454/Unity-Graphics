@@ -2012,7 +2012,17 @@ namespace UnityEngine.Rendering.Universal
             if (!supportedRenderingFeatures.antiAliasing)
                 cameraData.antialiasing = AntialiasingMode.None;
 
-            cameraData.isHdrEnabled = baseCamera.allowHDR && settings.supportsHDR && supportedRenderingFeatures.supportsHDR;
+            bool supportsHDR = supportedRenderingFeatures.supportsHDR;
+            if (supportsHDR && cameraData.targetTexture == null &&
+                (cameraData.cameraType is CameraType.Game or CameraType.VR) &&
+                baseAdditionalCameraData?.renderPostProcessing != true &&
+                cameraData.renderer is UniversalRenderer { useTileOnlyMode: true } tileOnlyRenderer)
+            {
+                // On-tile post processing supplies the HDR-to-backbuffer pass only for cameras that enable it.
+                supportsHDR = tileOnlyRenderer.HasActiveHDRFeatureWithoutOnTilePostProcessing();
+            }
+
+            cameraData.isHdrEnabled = baseCamera.allowHDR && settings.supportsHDR && supportsHDR;
             cameraData.allowHDROutput &= settings.supportsHDR;
 
             Rect cameraRect = baseCamera.rect;

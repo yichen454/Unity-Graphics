@@ -508,6 +508,12 @@ namespace UnityEngine.Rendering.Universal
             SupportedRenderingFeatures.active.supportsHDR = supportedRenderingFeatures.supportsHDR;
         }
 
+        internal bool HasActiveHDRFeatureWithoutOnTilePostProcessing()
+        {
+            return rendererFeatures.Exists(feature => feature.isActive &&
+                feature is not OnTilePostProcessFeature && feature.supportedRenderingFeatures.supportsHDR);
+        }
+
         /// <inheritdoc />
         protected override void Dispose(bool disposing)
         {

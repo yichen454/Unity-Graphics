@@ -1945,7 +1945,8 @@ namespace UnityEngine.Rendering.Universal
             // and restrict it to cases where we resolve to screen and render UI overlay, i.e mostly final camera for game view
             // We cannot use directly !cameraData.rendersOverlayUI but this is similar logic
             bool isNativeUIOverlayRenderingAfterURP = !SupportedRenderingFeatures.active.rendersUIOverlay && cameraData.resolveToScreen;
-            bool isNativeRenderingAfterURP = UnityEngine.Rendering.Watermark.IsVisible() || isNativeUIOverlayRenderingAfterURP;
+            bool isWatermarkVisible = UnityEngine.Rendering.Watermark.IsVisible();
+            bool isNativeRenderingAfterURP = isWatermarkVisible || isNativeUIOverlayRenderingAfterURP;
 
             // If MSAA > 1, no extra native rendering after SRP and we target the BB directly
             // then we can discard MSAA buffers and only resolve, otherwise we must store and resolve.
@@ -1963,6 +1964,16 @@ namespace UnityEngine.Rendering.Universal
                 && UniversalRenderPipeline.IsBackbufferDepthMemorylessActive();
 
             bool noStoreOnlyResolveBBColor = !intermediateTexturesAreSampledAsTextures && !isNativeRenderingAfterURP && (importInfo.msaaSamples > 1);
+
+#if UNITY_ANDROID && !UNITY_EDITOR && ENABLE_VR && ENABLE_XR_MODULE
+            if (useTileOnlyMode && cameraData.xr.enabled && cameraData.resolveToScreen && !isWatermarkVisible &&
+                importInfo.msaaSamples == 4 && importInfo.bindMS && SystemInfo.graphicsDeviceType == GraphicsDeviceType.Vulkan &&
+                activeRenderPassQueue.Exists(static pass => pass is OnTilePostProcessPass))
+            {
+                importInfo.bindMS = false;
+                noStoreOnlyResolveBBColor = true;
+            }
+#endif
 
             TextureUVOrigin backbufferTextureUVOrigin = RenderingUtils.GetBackBufferUVOrientation(cameraData);
 

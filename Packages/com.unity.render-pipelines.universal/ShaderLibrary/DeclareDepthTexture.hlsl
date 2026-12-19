@@ -30,6 +30,16 @@ float4 _CameraDepthTexture_TexelSize;
 
 float SampleSceneDepth(float2 uv)
 {
+#if defined(SHADER_STAGE_FRAGMENT) && (defined(_DEPTH_AS_INPUT_ATTACHMENT) || defined(_DEPTH_AS_INPUT_ATTACHMENT_MSAA))
+    // Native fetch reads the current fragment. Emulation needs its pixel coordinates.
+    float2 fragCoord = uv * GetScaledScreenParams().xy;
+    TransformScreenUV(fragCoord);
+    #if defined(_DEPTH_AS_INPUT_ATTACHMENT)
+        return FetchSceneDepth(fragCoord);
+    #else
+        return FetchSceneDepth(fragCoord, 0);
+    #endif
+#else
     uv = UnityStereoTransformScreenSpaceTex(uv);
     #if defined(UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION)
     uv = RemovePretransformRotation(uv, GetScaledScreenParams());
@@ -37,6 +47,7 @@ float SampleSceneDepth(float2 uv)
     uv = ClampAndScaleUVForBilinear(uv, _CameraDepthTexture_TexelSize.xy);
     uint2 pixelCoord = uint2(uv * _ScreenSize.xy);
     return LOAD_TEXTURE2D_X(_CameraDepthTexture, pixelCoord).r;
+#endif
 }
 
 float LoadSceneDepth(uint2 pixelCoords)

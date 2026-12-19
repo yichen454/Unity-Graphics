@@ -261,10 +261,19 @@ namespace UnityEngine.Rendering.Universal.Internal
 
                 if (depthTarget.IsValid())
                 {
-                    // Priming disables ZWrite, but the pass may still write stencil into the shared
-                    // depth-stencil attachment, so it must be read-write, not read-only.
                     passData.depthHdl = depthTarget;
-                    builder.SetRenderAttachmentDepth(depthTarget, AccessFlags.ReadWrite);
+                    if (!passData.isOpaque && colorTarget.IsValid() && !UniversalRenderer.IsOffscreenDepthTexture(cameraData) &&
+                        DepthInputUtils.IsSupported())
+                    {
+                        builder.SetExtendedFeatureFlags(ExtendedFeatureFlags.DepthAttachmentAsInputAttachment);
+                        builder.SetInputAttachment(depthTarget, 0, AccessFlags.Read);
+                    }
+                    else
+                    {
+                        // Priming disables ZWrite, but the pass may still write stencil into the shared
+                        // depth-stencil attachment, so it must be read-write, not read-only.
+                        builder.SetRenderAttachmentDepth(depthTarget, AccessFlags.ReadWrite);
+                    }
                 }
 
                 if (mainShadowsTexture.IsValid())

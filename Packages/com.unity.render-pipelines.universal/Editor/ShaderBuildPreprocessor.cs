@@ -1016,6 +1016,11 @@ namespace UnityEditor.Rendering.Universal
                         shaderFeatures |= ShaderFeatures.DecalLayers;
                 }
 
+                // Default transparents use the same depth input variants as Render Objects.
+                if (rendererRequirements.isUniversalRenderer && rendererFeature is PreRenderSettingFeature preRenderSettings &&
+                    preRenderSettings.enableDepthInputAttachment)
+                    shaderFeatures |= ShaderFeatures.RenderObjectDepthInputAttachment;
+
                 // Render Object Feature
                 RenderObjects renderObject = rendererFeature as RenderObjects;
                 if (renderObject != null && rendererRequirements.isUniversalRenderer)

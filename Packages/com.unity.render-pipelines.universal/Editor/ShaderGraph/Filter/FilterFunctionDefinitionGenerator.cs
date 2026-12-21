@@ -84,39 +84,22 @@ namespace UnityEditor.Rendering.Universal.ShaderGraph
 
             var bindingsArray = bindings.ToArray();
 
+            material.enableInstancing = true;
+
             var definition = ScriptableObject.CreateInstance<FilterFunctionDefinition>();
             definition.name = filterName;
             definition.filterName = filterName;
             definition.parameters = parameters.ToArray();
-            definition.passes = new[]
-            {
-                new PostProcessingPass
-                {
-                    material = material,
-                    passIndex = 0,
-                    parameterBindings = bindingsArray,
-                    // parameterBindings alone is metadata; only this callback pushes values at runtime.
-                    applySettingsCallback = (mpb, context) =>
-                    {
-                        var func = context.filterFunction;
-                        foreach (var binding in bindingsArray)
-                        {
-                            // Missing parameters keep the material's own defaults.
-                            if (binding.index >= func.parameterCount)
-                                continue;
 
-                            var param = func.parameters[binding.index];
-                            if (param.type == FilterParameterType.Color)
-                                // SetColor converts to the active color space, wrong for a gamma-reading pass.
-                                mpb.SetVector(binding.name, context.readsGamma ? (Vector4)param.colorValue : (Vector4)param.colorValue.linear);
-                            else
-                                mpb.SetFloat(binding.name, param.floatValue);
-                        }
-                    },
-                    readMargins = readMargins,
-                    writeMargins = writeMargins,
-                }
+            var pass = new PostProcessingPass
+            {
+                material = material,
+                passIndex = 0,
+                parameterBindings = bindingsArray,
+                writeMargins = writeMargins,
             };
+            PostProcessingPassBridge.SetReadMargins(ref pass, readMargins);
+            definition.passes = new[] { pass };
             return definition;
         }
     }

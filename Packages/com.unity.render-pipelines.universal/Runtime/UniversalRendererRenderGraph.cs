@@ -1357,7 +1357,17 @@ namespace UnityEngine.Rendering.Universal
                         }
                     }
                     else
+                    {
+                        if (!resourceData.isActiveTargetBackBuffer)
+                        {
+                            SetupRenderGraphCameraProperties(renderGraph, depthTarget);
+                        }
                         m_DepthPrepass.Render(renderGraph, frameData, in depthTarget, batchLayerMask, setGlobalDepth);
+                        if (!resourceData.isActiveTargetBackBuffer)
+                        {
+                            SetupRenderGraphCameraProperties(renderGraph, resourceData.activeColorTexture.IsValid() ? resourceData.activeColorTexture : resourceData.activeDepthTexture);
+                        }
+                    }
 
                     if (needsOccluderUpdate)
                     {
@@ -1386,9 +1396,7 @@ namespace UnityEngine.Rendering.Universal
             else if ((depthCopySchedule == DepthCopySchedule.DuringPrepass) && renderPassInputs.requiresMotionVectors)
                 RenderMotionVectors(renderGraph, resourceData);
 
-            SetupRenderGraphCameraProperties(renderGraph, resourceData.cameraDepthTexture);
             RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent.AfterRenderingPrePasses);
-            SetupRenderGraphCameraProperties(renderGraph, resourceData.activeColorTexture.IsValid() ? resourceData.activeColorTexture : resourceData.activeDepthTexture);
 
 #if ENABLE_VR && ENABLE_XR_MODULE
             if (cameraData.xr.hasValidOcclusionMesh)

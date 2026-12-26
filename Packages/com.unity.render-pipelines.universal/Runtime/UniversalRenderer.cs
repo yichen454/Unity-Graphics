@@ -472,10 +472,10 @@ namespace UnityEngine.Rendering.Universal
 
             if (useTileOnlyMode)
             {
-                supportedRenderingFeatures.supportsHDR = false;         // We need a blit pass to support hdr.
+                supportedRenderingFeatures.supportsHDR = true;         // We need a blit pass to support hdr.
                 supportedRenderingFeatures.postProcessing = false;      // Internal pp does not support on-tile.
                 supportedRenderingFeatures.cameraOpaqueTexture = false;
-                supportedRenderingFeatures.cameraDepthTexture = false;
+                supportedRenderingFeatures.cameraDepthTexture = true;
                 supportedRenderingFeatures.upscaling = PlatformAutoDetect.isXRMobile;
                 supportedRenderingFeatures.antiAliasing = false;
                 supportedRenderingFeatures.gpuOcclusionCulling = false;
